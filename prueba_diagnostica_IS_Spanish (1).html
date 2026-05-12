@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="translate" content="no">
+<meta http-equiv="Content-Language" content="es">
+<title>Prueba Diagnóstica — IS Spanish</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #f7f4ef;
+    --surface: #ffffff;
+    --border: #e2ddd6;
+    --text: #1a1614;
+    --muted: #8a7f75;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0ea;
+    --danger: #b84040;
+    --danger-light: #faeaea;
+    --gold: #c9973a;
+    --gold-light: #fdf3e3;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── SCREEN: LOGIN ── */
+  #screen-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    max-width: 440px;
+    width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .login-card .label-top {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .login-card h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .login-card .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .login-card input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .login-card input:focus { border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover { background: #234a31; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .login-info {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── SCREEN: EXAM ── */
+  #screen-exam { display: none; }
+
+  .exam-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .exam-header .student-name {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .exam-header .student-name strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .exam-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-light);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    min-width: 90px;
+    justify-content: center;
+  }
+
+  .timer-box.urgent {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .exam-body {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  .exam-intro {
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    color: #7a5a1a;
+    line-height: 1.6;
+  }
+
+  .exam-intro strong { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* Section headers */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 20px;
+  }
+
+  .section-title .num {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .section-title h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Question cards */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .question-card.answered { border-color: #b8d4be; }
+  .question-card.correct  { border-color: var(--accent); background: var(--accent-light); }
+  .question-card.wrong    { border-color: var(--danger); background: var(--danger-light); }
+
+  .q-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .q-text em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .option-btn {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    font-weight: 600;
+  }
+
+  .option-btn.correct-ans {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+  }
+
+  .option-btn.wrong-ans {
+    border-color: var(--danger);
+    background: var(--danger-light);
+    color: var(--danger);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* Submit button */
+  .submit-area {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 100;
+  }
+
+  .progress-info {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .progress-info strong { color: var(--text); }
+
+  .btn-submit {
+    padding: 12px 32px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-submit:hover { background: #234a31; }
+  .btn-submit:disabled { background: var(--muted); cursor: default; }
+
+  /* ── SCREEN: RESULTS ── */
+  #screen-results { display: none; padding: 40px 24px; max-width: 700px; margin: 0 auto; }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .results-header .label-top {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+
+  .score-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 24px auto;
+    background: var(--accent-light);
+  }
+
+  .score-circle .big-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .score-circle .out-of {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .score-breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .score-breakdown h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .breakdown-row:last-child { border-bottom: none; }
+
+  .breakdown-row .tag {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .btn-export {
+    width: 100%;
+    padding: 14px;
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: background 0.2s;
+  }
+
+  .btn-export:hover { background: #b07e2a; }
+
+  /* Warning overlay */
+  #cheat-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(184,64,64,0.97);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+    padding: 40px;
+  }
+
+  #cheat-warning h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: white;
+  }
+
+  #cheat-warning p { color: rgba(255,255,255,0.85); font-size: 15px; max-width: 400px; line-height: 1.6; }
+
+  #cheat-warning .warn-count {
+    font-size: 48px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .btn-return {
+    padding: 12px 28px;
+    background: white;
+    color: var(--danger);
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+    .exam-header h2 { display: none; }
+  }
+</style>
+</head>
+<body translate="no">
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="screen-login">
+  <div class="login-card">
+    <div class="label-top">IS Spanish</div>
+    <h1>Prueba Diagnóstica</h1>
+    <p class="subtitle">Fin de año escolar · 40 minutos · 32 preguntas</p>
+    <input type="text" id="input-name" placeholder="Escribe tu nombre completo" autocomplete="off" spellcheck="false" autocorrect="off" />
+    <input type="text" id="input-class" placeholder="Código de clase (ej: 4A, 5B)" autocomplete="off" spellcheck="false" />
+    <button class="btn-primary" onclick="startExam()">Comenzar el examen →</button>
+    <p class="login-info">
+      ⏱ Tienes <strong>40 minutos</strong>.<br>
+      No salgas de esta página durante el examen.<br>
+      No uses traductores ni recursos externos.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ EXAM ══════════════ -->
+<div id="screen-exam">
+  <div class="exam-header">
+    <div class="student-name">Estudiante: <strong id="display-name">—</strong></div>
+    <h2>Prueba Diagnóstica — IS Spanish</h2>
+    <div class="timer-box" id="timer">40:00</div>
+  </div>
+
+  <div class="exam-body">
+    <div class="exam-intro">
+      <strong>⚠ Instrucciones importantes</strong>
+      Lee cada pregunta con cuidado. Selecciona <strong>una sola respuesta</strong> por pregunta.
+      El examen se enviará automáticamente cuando termine el tiempo.
+      No uses traductores, diccionarios, ni otros recursos.
+    </div>
+    <div id="questions-container"></div>
+  </div>
+
+  <div class="submit-area">
+    <div class="progress-info">
+      Respondidas: <strong><span id="answered-count">0</span> / 32</strong>
+    </div>
+    <button class="btn-submit" id="btn-submit" onclick="submitExam()">Entregar examen</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULTS ══════════════ -->
+<div id="screen-results">
+  <div class="results-header">
+    <div class="label-top">IS Spanish · Resultados</div>
+    <h2 id="results-name">—</h2>
+    <div class="score-circle">
+      <div class="big-num" id="results-score">—</div>
+      <div class="out-of">de 32</div>
+    </div>
+    <p style="color:var(--muted);font-size:14px;" id="results-pct"></p>
+  </div>
+
+  <div class="score-breakdown">
+    <h4>Puntuación por sección</h4>
+    <div id="breakdown-list"></div>
+  </div>
+
+  <button class="btn-export" onclick="exportCSV()">⬇ Exportar resultados (CSV)</button>
+  <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px;">
+    El archivo CSV se puede abrir en Excel o Google Sheets para agregar al roster.
+  </p>
+</div>
+
+<!-- ══════════════ CHEAT WARNING ══════════════ -->
+<div id="cheat-warning">
+  <div class="warn-count" id="warn-count">⚠</div>
+  <h2>¡Saliste del examen!</h2>
+  <p>Se ha registrado que saliste de esta página. Tu maestro/a será notificado/a. Regresa al examen inmediatamente.</p>
+  <p style="font-size:12px;opacity:0.7;">Advertencia <span id="warn-num">1</span> de 3. A la tercera advertencia, el examen se enviará automáticamente.</p>
+  <button class="btn-return" onclick="dismissWarning()">Regresar al examen</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  QUESTION BANK  (40 questions, 8 sections)
+// ══════════════════════════════════════════════
+const SECTIONS = [
+  {
+    id: "vocab",
+    title: "Vocabulario",
+    questions: [
+      { q: "¿Qué significa <em>el fin de semana</em>?", opts: ["the weekday","the weekend","the week","the holiday"], ans: 1 },
+      { q: "¿Cuál es la traducción de <em>valiente</em>?", opts: ["lazy","shy","brave","honest"], ans: 2 },
+      { q: "¿Qué significa <em>el dormitorio</em>?", opts: ["kitchen","bathroom","bedroom","living room"], ans: 2 },
+      { q: "¿Cuál es la traducción de <em>encima de</em>?", opts: ["under","behind","next to","on top of"], ans: 3 },
+      { q: "¿Qué significa <em>la bufanda</em>?", opts: ["gloves","scarf","boots","coat"], ans: 1 },
+      { q: "¿Cuál es la traducción de <em>el campeonato</em>?", opts: ["the team","the match","the coach","the championship"], ans: 3 },
+      { q: "¿Qué significa <em>perezoso/a</em>?", opts: ["hardworking","generous","lazy","brave"], ans: 2 },
+      { q: "¿Cuál es la traducción de <em>el sacapuntas</em>?", opts: ["eraser","pencil case","pencil sharpener","ruler"], ans: 2 },
+    ]
+  },
+  {
+    id: "gustar",
+    title: "Verbo gustar y similares",
+    questions: [
+      { q: "Completa: A mí ___ el fútbol.", opts: ["me gusta","me gustan","te gusta","le gustan"], ans: 0 },
+      { q: "Completa: A ellos ___ los deportes.", opts: ["le gusta","me gustan","les gustan","nos gusta"], ans: 2 },
+      { q: "Completa: A nosotros ___ la música.", opts: ["les encanta","nos encanta","me encanta","te encanta"], ans: 1 },
+      { q: "¿Cuál oración usa correctamente <em>molestar</em>?", opts: ["Me molesto el ruido.","Me molestan el ruido.","Me molesta el ruido.","Me molestas el ruido."], ans: 2 },
+      { q: "Completa: A ti ___ las matemáticas.", opts: ["te aburren","te aburre","me aburren","le aburren"], ans: 0 },
+    ]
+  },
+  {
+    id: "presente",
+    title: "Presente de indicativo",
+    questions: [
+      { q: "¿Cuál es la conjugación correcta de <em>hablar</em> para <em>yo</em>?", opts: ["hablas","habla","hablo","hablamos"], ans: 2 },
+      { q: "¿Cuál es la conjugación correcta de <em>vivir</em> para <em>nosotros</em>?", opts: ["vivimos","viven","vives","vivo"], ans: 0 },
+      { q: "¿Cuál es la conjugación correcta de <em>comer</em> para <em>él</em>?", opts: ["como","comes","comen","come"], ans: 3 },
+      { q: "¿Cuál es la forma correcta de <em>tener</em> para <em>tú</em>?", opts: ["tiene","tengo","tienes","tienen"], ans: 2 },
+      { q: "Completa: Ella ___ al parque todos los días. (ir)", opts: ["voy","va","van","vas"], ans: 1 },
+      { q: "¿Cuál es la conjugación correcta de <em>escribir</em> para <em>ustedes</em>?", opts: ["escriben","escribe","escribes","escribimos"], ans: 0 },
+    ]
+  },
+  {
+    id: "ir_a",
+    title: "Ir + a + infinitivo (futuro próximo)",
+    questions: [
+      { q: "¿Cuál oración expresa futuro próximo correctamente?", opts: ["Yo voy estudiar mañana.","Yo voy a estudiar mañana.","Yo ir a estudiar mañana.","Yo va a estudiar mañana."], ans: 1 },
+      { q: "Completa: Ellos ___ a jugar fútbol esta tarde.", opts: ["voy","va","van","vas"], ans: 2 },
+      { q: "Completa: Tú ___ a comer en la cafetería.", opts: ["va","voy","van","vas"], ans: 3 },
+      { q: "¿Cuál es la traducción de <em>We are going to travel to Spain</em>?", opts: ["Vamos a viajar a España.","Van a viajar a España.","Vas a viajar a España.","Voy a viajar a España."], ans: 0 },
+    ]
+  },
+  {
+    id: "progresivo",
+    title: "Presente progresivo",
+    questions: [
+      { q: "¿Cuál oración está en presente progresivo?", opts: ["Ella come pizza.","Ella comió pizza.","Ella está comiendo pizza.","Ella va a comer pizza."], ans: 2 },
+      { q: "¿Cuál es el gerundio correcto de <em>escribir</em>?", opts: ["escribando","escribendo","escribiendo","escrito"], ans: 2 },
+      { q: "Completa: Nosotros ___ (bailar) en la fiesta ahora.", opts: ["estamos bailando","están bailando","estoy bailando","estamos bailado"], ans: 0 },
+      { q: "¿Cuál es el gerundio correcto de <em>leer</em>?", opts: ["leando","leendo","leído","leyendo"], ans: 3 },
+    ]
+  },
+  {
+    id: "preterito",
+    title: "Pretérito indefinido",
+    questions: [
+      { q: "¿Cuál es la forma correcta de <em>hablar</em> en pretérito para <em>yo</em>?", opts: ["hablé","hablaste","habló","hablaba"], ans: 0 },
+      { q: "¿Cuál es la forma correcta de <em>comer</em> en pretérito para <em>nosotros</em>?", opts: ["comimos","comieron","comió","comías"], ans: 0 },
+      { q: "¿Cuál es la forma correcta del verbo <em>ir</em> en pretérito para <em>ella</em>?", opts: ["iba","fue","fui","iban"], ans: 1 },
+      { q: "Completa: Ayer yo ___ al supermercado. (ir)", opts: ["fui","fue","iba","voy"], ans: 0 },
+      { q: "¿Cuál es la forma correcta de <em>vivir</em> en pretérito para <em>ellos</em>?", opts: ["vivieron","vivimos","vivió","vivías"], ans: 0 },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let studentName = "";
+let studentClass = "";
+let answers = {};          // { globalIndex: chosenOptIndex }
+let timeLeft = 40 * 60;
+let timerInterval = null;
+let warnCount = 0;
+let examSubmitted = false;
+let startTimestamp = null;
+
+// Flat list for easy indexing
+let allQuestions = [];
+SECTIONS.forEach(sec => {
+  sec.questions.forEach(q => {
+    allQuestions.push({ ...q, section: sec.id, sectionTitle: sec.title });
+  });
+});
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function startExam() {
+  const nameVal = document.getElementById("input-name").value.trim();
+  const classVal = document.getElementById("input-class").value.trim();
+  if (!nameVal) { alert("Por favor escribe tu nombre completo."); return; }
+  if (!classVal) { alert("Por favor escribe el código de tu clase."); return; }
+  studentName = nameVal;
+  studentClass = classVal;
+  startTimestamp = new Date().toISOString();
+  document.getElementById("display-name").textContent = studentName;
+  document.getElementById("screen-login").style.display = "none";
+  document.getElementById("screen-exam").style.display = "block";
+  renderQuestions();
+  startTimer();
+  setupAntiCheat();
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function renderQuestions() {
+  const container = document.getElementById("questions-container");
+  container.innerHTML = "";
+  let globalIdx = 0;
+  SECTIONS.forEach((sec, si) => {
+    // Section header
+    const sh = document.createElement("div");
+    sh.className = "section-title";
+    sh.innerHTML = `<span class="num">SECCIÓN ${si+1}</span><h3>${sec.title}</h3>`;
+    container.appendChild(sh);
+
+    sec.questions.forEach((q) => {
+      const idx = globalIdx;
+      const card = document.createElement("div");
+      card.className = "question-card";
+      card.id = `q-${idx}`;
+
+      const optsHTML = q.opts.map((opt, oi) => `
+        <button class="option-btn" id="opt-${idx}-${oi}" onclick="selectAnswer(${idx}, ${oi})">
+          <span style="font-weight:600;margin-right:6px;color:var(--muted);">${String.fromCharCode(65+oi)}.</span> ${opt}
+        </button>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="q-num">Pregunta ${idx+1}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="options">${optsHTML}</div>
+      `;
+      container.appendChild(card);
+      globalIdx++;
+    });
+  });
+}
+
+// ══════════════════════════════════════════════
+//  SELECT ANSWER
+// ══════════════════════════════════════════════
+function selectAnswer(qIdx, optIdx) {
+  if (examSubmitted) return;
+  answers[qIdx] = optIdx;
+
+  // Clear previous selection for this question
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById(`opt-${qIdx}-${i}`);
+    if (btn) btn.classList.remove("selected");
+  }
+  const chosen = document.getElementById(`opt-${qIdx}-${optIdx}`);
+  if (chosen) chosen.classList.add("selected");
+
+  document.getElementById(`q-${qIdx}`).classList.add("answered");
+  document.getElementById("answered-count").textContent = Object.keys(answers).length;
+}
+
+// ══════════════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════════════
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    const tbox = document.getElementById("timer");
+    tbox.textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    if (timeLeft <= 300) tbox.classList.add("urgent");
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(true); }
+  }, 1000);
+}
+
+// ══════════════════════════════════════════════
+//  ANTI-CHEAT
+// ══════════════════════════════════════════════
+function setupAntiCheat() {
+  // Disable right click
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  // Disable common shortcuts
+  document.addEventListener("keydown", e => {
+    if (e.key === "F5" || (e.ctrlKey && ["r","R","f","F","p","P","s","S","u","U","c","C","a","A"].includes(e.key))) {
+      e.preventDefault();
+    }
+    if (e.altKey || (e.ctrlKey && e.shiftKey)) e.preventDefault();
+  });
+  // Visibility change (switching tabs)
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !examSubmitted) triggerWarning();
+  });
+  // Window blur (switching windows)
+  window.addEventListener("blur", () => {
+    if (!examSubmitted) triggerWarning();
+  });
+}
+
+function triggerWarning() {
+  if (examSubmitted) return;
+  warnCount++;
+  document.getElementById("warn-num").textContent = warnCount;
+  document.getElementById("warn-count").textContent = "⚠";
+  document.getElementById("cheat-warning").style.display = "flex";
+  if (warnCount >= 3) {
+    document.querySelector("#cheat-warning p:last-of-type").textContent =
+      "Has alcanzado el límite de advertencias. El examen se enviará automáticamente.";
+    setTimeout(() => { dismissWarning(); submitExam(true); }, 3000);
+  }
+}
+
+function dismissWarning() {
+  document.getElementById("cheat-warning").style.display = "none";
+  window.focus();
+}
+
+// ══════════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════════
+function submitExam(auto = false) {
+  if (examSubmitted) return;
+  if (!auto) {
+    const answered = Object.keys(answers).length;
+    if (answered < 32) {
+      const ok = confirm(`Todavía tienes ${32 - answered} pregunta(s) sin responder. ¿Seguro/a que quieres entregar?`);
+      if (!ok) return;
+    }
+  }
+  examSubmitted = true;
+  clearInterval(timerInterval);
+
+  // Grade
+  let totalScore = 0;
+  const sectionScores = {};
+  SECTIONS.forEach(sec => { sectionScores[sec.id] = { correct: 0, total: sec.questions.length, title: sec.title }; });
+
+  let globalIdx = 0;
+  SECTIONS.forEach(sec => {
+    sec.questions.forEach((q) => {
+      const chosen = answers[globalIdx];
+      const correct = q.ans;
+      const card = document.getElementById(`q-${globalIdx}`);
+      const chosenBtn = document.getElementById(`opt-${globalIdx}-${chosen}`);
+      const correctBtn = document.getElementById(`opt-${globalIdx}-${correct}`);
+
+      // Disable all options
+      for (let i = 0; i < q.opts.length; i++) {
+        const b = document.getElementById(`opt-${globalIdx}-${i}`);
+        if (b) b.disabled = true;
+      }
+
+      if (chosen === correct) {
+        totalScore++;
+        sectionScores[sec.id].correct++;
+        if (card) card.classList.replace("answered","correct");
+        if (correctBtn) { correctBtn.classList.remove("selected"); correctBtn.classList.add("correct-ans"); }
+      } else {
+        if (card) { card.classList.remove("answered"); card.classList.add("wrong"); }
+        if (chosenBtn) chosenBtn.classList.add("wrong-ans");
+        if (correctBtn) correctBtn.classList.add("correct-ans");
+      }
+      globalIdx++;
+    });
+  });
+
+  // Show results
+  showResults(totalScore, sectionScores);
+}
+
+// ══════════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════════
+function showResults(score, sectionScores) {
+  document.getElementById("screen-exam").style.display = "none";
+  document.getElementById("screen-results").style.display = "block";
+  window.scrollTo(0, 0);
+
+  const pct = Math.round((score / 32) * 100);
+  document.getElementById("results-name").textContent = studentName;
+  document.getElementById("results-score").textContent = score;
+  document.getElementById("results-pct").textContent = `${pct}% — ${gradeLabel(pct)}`;
+
+  const breakdown = document.getElementById("breakdown-list");
+  breakdown.innerHTML = "";
+  Object.values(sectionScores).forEach(s => {
+    const row = document.createElement("div");
+    row.className = "breakdown-row";
+    const pctSec = Math.round((s.correct / s.total) * 100);
+    row.innerHTML = `
+      <span>${s.title}</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:13px;color:var(--muted)">${s.correct}/${s.total}</span>
+        <span class="tag">${pctSec}%</span>
+      </div>
+    `;
+    breakdown.appendChild(row);
+  });
+
+  // Store for CSV
+  window._lastResult = { score, sectionScores, pct };
+}
+
+function gradeLabel(pct) {
+  if (pct >= 90) return "Excelente ⭐";
+  if (pct >= 80) return "Muy bien";
+  if (pct >= 70) return "Bien";
+  if (pct >= 60) return "Satisfactorio";
+  return "Necesita mejorar";
+}
+
+// ══════════════════════════════════════════════
+//  CSV EXPORT
+// ══════════════════════════════════════════════
+function exportCSV() {
+  const r = window._lastResult;
+  if (!r) return;
+
+  const date = new Date().toLocaleDateString("es-PR");
+  const timeUsed = Math.round((40*60 - timeLeft) / 60);
+
+  let rows = [
+    ["Nombre","Clase","Fecha","Minutos usados","Puntuación total","Porcentaje","Nivel"]
+  ];
+
+  const sectionCols = Object.values(r.sectionScores).map(s => s.title);
+  rows[0].push(...sectionCols.map(t => t + " (correcto/total)"));
+
+  const mainRow = [
+    studentName,
+    studentClass,
+    date,
+    timeUsed,
+    r.score,
+    r.pct + "%",
+    gradeLabel(r.pct)
+  ];
+
+  Object.values(r.sectionScores).forEach(s => {
+    mainRow.push(`${s.correct}/${s.total}`);
+  });
+
+  rows.push(mainRow);
+
+  const csv = rows.map(row => row.map(cell => `"${cell}"`).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `resultado_${studentName.replace(/\s+/g,"_")}_${studentClass}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Prevent page refresh/close during exam
+window.addEventListener("beforeunload", e => {
+  if (!examSubmitted && document.getElementById("screen-exam").style.display !== "none") {
+    e.preventDefault();
+    e.returnValue = "¿Seguro/a que quieres salir? Tu examen no se ha enviado.";
+  }
+});
+</script>
+</body>
+</html>
